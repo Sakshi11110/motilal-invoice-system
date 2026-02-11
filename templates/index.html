@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Motilal Electricals - Invoice Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(to right, #f0f2f5, #e3eaf2);
+        }
+
+        .company-header {
+            background: #0d6efd;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .section-card {
+            border-radius: 12px;
+        }
+
+        .add-btn {
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-4 mb-5">
+
+    <!-- COMPANY HEADER -->
+    <div class="company-header shadow d-flex align-items-center justify-content-center gap-4">
+
+    <img src="{{ url_for('static', filename='logo.jpeg') }}" 
+         alt="Company Logo" 
+         style="width:120px; height:auto; border-radius:10px;">
+
+    <div>
+        <h3 class="fw-bold mb-1">M/S Motilal Electricals & Advance Solutions</h3>
+        <p class="mb-1">160/3D, Saket Nagar, DRM Road, Bhopal</p>
+        <p class="mb-1"><strong>GSTIN:</strong> 23GHKPS1452M1ZW</p>
+        <p class="mb-0">📞 +91-7000349120 | 📧 motilalelectricals@email.com</p>
+    </div>
+
+</div>
+
+        <h2 class="fw-bold">M/S Motilal Electricals & Advance Solutions</h2>
+        <p>160/3D, Saket Nagar, DRM Road, Bhopal</p>
+        <p><strong>GSTIN:</strong> 23GHKPS1452M1ZW</p>
+        <p>📞 +91-7000349120 | 📧 motilalelectricals@email.com</p>
+    </div>
+
+    <!-- MAIN FORM CARD -->
+    <div class="card shadow section-card mt-4 p-4">
+
+        <h4 class="text-center mb-4 text-primary">Generate Professional Tax Invoice</h4>
+
+        <form action="/generate" method="POST">
+
+            <!-- Invoice Info -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Invoice Number</label>
+                    <input type="text" name="invoice_no" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="invoice_date" class="form-control" required>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Buyer Section -->
+            <h5 class="text-secondary">Buyer (Bill To)</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Buyer Name</label>
+                    <input type="text" name="buyer_name" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Buyer GSTIN</label>
+                    <input type="text" name="buyer_gstin" class="form-control">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label>Buyer Address</label>
+                <textarea name="buyer_address" class="form-control" rows="2" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>State</label>
+                <input type="text" name="state" class="form-control">
+            </div>
+
+            <hr>
+
+            <!-- ITEM SECTION -->
+            <h5 class="text-secondary">Item Details</h5>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="itemTable">
+                    <thead class="table-primary text-center">
+                        <tr>
+                            <th>Description</th>
+                            <th>HSN/SAC</th>
+                            <th>GST %</th>
+                            <th>Quantity</th>
+                            <th>Rate</th>
+                            <th>Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" name="description[]" class="form-control" required></td>
+                            <td><input type="text" name="hsn[]" class="form-control"></td>
+                            <td><input type="number" name="gst[]" class="form-control" required></td>
+                            <td><input type="number" name="quantity[]" class="form-control" required></td>
+                            <td><input type="number" step="0.01" name="rate[]" class="form-control" required></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="button" class="btn btn-success add-btn mb-3" onclick="addRow()">+ Add Another Item</button>
+
+            <hr>
+
+            <!-- Balance -->
+            <div class="mb-3">
+                <label>Previous Balance</label>
+                <input type="number" step="0.01" name="previous_balance" class="form-control" value="0">
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-primary btn-lg px-5">Generate Invoice PDF</button>
+            </div>
+
+        </form>
+    </div>
+
+    <footer>
+        © 2026 M/S Motilal Electricals & Advance Solutions. All Rights Reserved.
+    </footer>
+
+</div>
+
+<!-- JavaScript -->
+<script>
+function addRow() {
+    let table = document.getElementById("itemTable").getElementsByTagName('tbody')[0];
+    let newRow = table.insertRow();
+
+    newRow.innerHTML = `
+        <td><input type="text" name="description[]" class="form-control" required></td>
+        <td><input type="text" name="hsn[]" class="form-control"></td>
+        <td><input type="number" name="gst[]" class="form-control" required></td>
+        <td><input type="number" name="quantity[]" class="form-control" required></td>
+        <td><input type="number" step="0.01" name="rate[]" class="form-control" required></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+        </td>
+    `;
+}
+
+function removeRow(button) {
+    let row = button.parentNode.parentNode;
+    row.parentNode.removeChild(row);
+}
+</script>
+
+</body>
+</html>
